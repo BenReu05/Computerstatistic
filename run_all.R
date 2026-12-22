@@ -59,5 +59,32 @@ message("Dataset ready with ", nrow(clean_df), " observations.")
 
 
 # ==============================================================================
-# --- Step 1: Data Cleaning ---
+# --- Step 2: Data split ---
 # ==============================================================================
+
+message("Step 2: Creating stratified train/test split...")
+
+train_rds <- here::here("data", "processed", "train_df.rds")
+test_rds  <- here::here("data", "processed", "test_df.rds")
+
+source(here::here("R", "02_split_data.R"))
+
+if (file.exists(train_rds) && file.exists(test_rds) && !force_rebuild) {
+  message("Found existing train/test split. Loading from cache...")
+  splits <- list(
+    train = readRDS(train_rds),
+    test  = readRDS(test_rds)
+  )
+} else {
+  splits <- make_train_test_split(
+    clean_rds_path = processed_rds,
+    out_dir = here::here("data", "processed"),
+    prop_train = 0.80,
+    seed = 2026
+  )
+}
+
+train_df <- splits$train
+test_df  <- splits$test
+
+message("Split ready | Train: ", nrow(train_df), " | Test: ", nrow(test_df))
