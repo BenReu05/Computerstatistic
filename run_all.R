@@ -67,7 +67,7 @@ message("Step 2: Creating stratified train/test split...")
 train_rds <- here::here("data", "processed", "train_df.rds")
 test_rds  <- here::here("data", "processed", "test_df.rds")
 
-source(here::here("R", "02_split_data.R"))
+source(here::here("R", "02_data_split.R"))
 
 if (file.exists(train_rds) && file.exists(test_rds) && !force_rebuild) {
   message("Found existing train/test split. Loading from cache...")
@@ -84,7 +84,24 @@ if (file.exists(train_rds) && file.exists(test_rds) && !force_rebuild) {
   )
 }
 
-train_df <- splits$train
-test_df  <- splits$test
+message("Split ready | Train: ", nrow(splits$train), " | Test: ", nrow(splits$test))
 
-message("Split ready | Train: ", nrow(train_df), " | Test: ", nrow(test_df))
+
+# ==============================================================================
+# --- Step 3: EDA & Influence Diagnostics ---
+# ==============================================================================
+message("Step 3: Running EDA and GLM influence diagnostics...")
+
+diag_rds <- here::here("data", "processed", "eda_diagnostics.rds")
+source(here::here("R", "03_eda_diagnostics.R"))
+
+if (file.exists(diag_rds) && !force_rebuild) {
+  message("Found existing diagnostics. Loading from cache...")
+  diag_out <- readRDS(diag_rds)
+} else {
+  diag_out <- run_eda_and_diagnostics(
+    train_df = splits$train,
+    out_fig_dir = here::here("presentation", "pitch")
+  )
+  saveRDS(diag_out, file = diag_rds)
+}
