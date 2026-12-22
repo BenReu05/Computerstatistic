@@ -1,0 +1,11 @@
+---
+title: "Compstat Project:"
+subtitle: "Report on UCI Diabetes 130-US hospitals dataset"
+output: pdf_document
+author: "Tristan Daha, Ben Reuter, Julia Rinninger, Paul Windisch"
+date: "2026-12"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
